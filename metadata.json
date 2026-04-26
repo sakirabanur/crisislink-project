@@ -1,0 +1,8 @@
+{
+  "name": "CrisisLink",
+  "description": "CrisisLink is a three-way real-time emergency coordination platform that connects hotel guests, staff, and first responders using AI-powered triage, multi-language instructions, and live dispatch tracking.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": []
+}

@@ -1,0 +1,81 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helpers ---
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    
+    function getUserData(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data;
+    }
+    
+    function isStaff(hotelCode) {
+      return isSignedIn() && getUserData(request.auth.uid).role == 'staff' && getUserData(request.auth.uid).hotelCode == hotelCode;
+    }
+    
+    function isResponder() {
+      return isSignedIn() && getUserData(request.auth.uid).role == 'responder';
+    }
+
+    // --- Users ---
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'name', 'role']) &&
+             data.uid == request.auth.uid &&
+             data.email is string &&
+             data.name is string && data.name.size() <= 100 &&
+             data.role in ['guest', 'staff', 'responder'] &&
+             (!('hotelCode' in data) || data.hotelCode is string) &&
+             (!('roomNumber' in data) || data.roomNumber is string);
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn(); // Basic profiles needed for mapping names
+      allow create, update: if isOwner(userId) && isValidUser(incoming());
+    }
+
+    // --- Alerts ---
+    function isValidAlert(data) {
+      return data.keys().hasAll(['hotelCode', 'guestId', 'floor', 'type', 'status', 'createdAt']) &&
+             data.hotelCode is string &&
+             data.guestId == request.auth.uid && // Must be raised by current user if guest
+             data.floor is number &&
+             data.type in ['fire', 'medical', 'security', 'general'] &&
+             data.status in ['open', 'dispatched', 'accepted', 'on_scene', 'resolved'] &&
+             data.createdAt == request.time;
+    }
+
+    match /alerts/{alertId} {
+      allow read: if isSignedIn(); // Simplified for demo, ideally scoped to hotel/responder
+      allow create: if isSignedIn() && isValidAlert(incoming());
+      allow update: if isSignedIn() && (
+        // Action: Dispatch/Update Status (Staff or Responder)
+        (isStaff(existing().hotelCode) || isResponder()) && 
+        incoming().diff(existing()).affectedKeys().hasAny(['status', 'responderId', 'responderName', 'responderLocation', 'updatedAt', 'instruction', 'translatedInstruction', 'language'])
+        ||
+        // Action: Safety confirm (Creating Guest)
+        (isOwner(existing().guestId) && incoming().diff(existing()).affectedKeys().hasOnly(['safetyConfirmations', 'updatedAt']))
+      );
+    }
+
+    // --- Messages ---
+    function isValidMessage(data) {
+      return data.keys().hasAll(['alertId', 'senderId', 'senderName', 'senderRole', 'text', 'timestamp']) &&
+             data.senderId == request.auth.uid &&
+             data.text is string && data.text.size() <= 1000 &&
+             data.timestamp == request.time;
+    }
+
+    match /alerts/{alertId}/messages/{messageId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidMessage(incoming());
+    }
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "entities": {
+    "user": {
+      "title": "User",
+      "description": "User profile and role information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "name": { "type": "string" },
+        "role": { "type": "string", "enum": ["guest", "staff", "responder", "admin"] },
+        "hotelCode": { "type": "string" },
+        "roomNumber": { "type": "string" },
+        "floorNumber": { "type": "number" },
+        "agencyName": { "type": "string" },
+        "responderType": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "name", "role"]
+    },
+    "alert": {
+      "title": "Alert",
+      "description": "Emergency incident record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "hotelCode": { "type": "string" },
+        "guestId": { "type": "string" },
+        "guestName": { "type": "string" },
+        "floor": { "type": "number" },
+        "room": { "type": "string" },
+        "type": { "type": "string", "enum": ["fire", "medical", "security", "general"] },
+        "severity": { "type": "string", "enum": ["critical", "high", "medium"] },
+        "status": { "type": "string", "enum": ["open", "dispatched", "accepted", "on_scene", "resolved"] },
+        "description": { "type": "string" },
+        "instruction": { "type": "string" },
+        "translatedInstruction": { "type": "string" },
+        "language": { "type": "string" },
+        "responderId": { "type": "string" },
+        "responderName": { "type": "string" },
+        "responderLocation": {
+          "type": "object",
+          "properties": {
+            "lat": { "type": "number" },
+            "lng": { "type": "number" }
+          }
+        },
+        "safetyConfirmations": {
+          "type": "object",
+          "additionalProperties": { "type": "boolean" }
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hotelCode", "guestId", "floor", "type", "status", "createdAt"]
+    },
+    "message": {
+      "title": "Message",
+      "description": "Communication entry within an alert context",
+      "type": "object",
+      "properties": {
+        "alertId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderRole": { "type": "string" },
+        "text": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["alertId", "senderId", "text", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "user",
+      "description": "User profiles"
+    },
+    "/alerts/{alertId}": {
+      "schema": "alert",
+      "description": "Active and past emergency alerts"
+    },
+    "/alerts/{alertId}/messages/{messageId}": {
+      "schema": "message",
+      "description": "Messages for an alert"
+    }
+  }
+}

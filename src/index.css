@@ -1,0 +1,142 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Space+Mono:wght@400;700&display=swap');
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --base: #080b12;
+  --card: #0f1420;
+  --elevated: #161d2e;
+  --surface: #1c2540;
+  --critical: #ef4444;
+  --warning: #f59e0b;
+  --safe: #10b981;
+  --guest: #0ea5e9;
+  --hotel: #8b5cf6;
+  --resp: #f97316;
+}
+
+html {
+  background: var(--base);
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--base);
+  color: #e5eefb;
+  font-family: 'DM Sans', sans-serif;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.font-mono {
+  font-family: 'Space Mono', monospace;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.leaflet-container {
+  height: 100%;
+  width: 100%;
+  background: #0f172a;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.crisislink-map-icon {
+  background: transparent;
+  border: 0;
+}
+
+.leaflet-marker-icon.crisislink-map-icon {
+  transition: transform 0.8s linear;
+}
+
+.leaflet-tooltip {
+  border: 1px solid rgba(34, 211, 238, 0.22);
+  border-radius: 9999px;
+  background: rgba(8, 11, 18, 0.9);
+  color: #e2e8f0;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.leaflet-tooltip-top:before {
+  border-top-color: rgba(8, 11, 18, 0.9);
+}
+
+@keyframes crisislinkPulse {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.9);
+  }
+
+  70% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+.crisislink-blueprint-grid {
+  background-image:
+    linear-gradient(rgba(34, 211, 238, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 211, 238, 0.06) 1px, transparent 1px),
+    radial-gradient(circle at top, rgba(56, 189, 248, 0.1), transparent 42%);
+  background-size: 28px 28px, 28px 28px, 100% 100%;
+}
+
+.crisislink-blueprint-flow {
+  stroke-dasharray: 16 10;
+  animation: crisislinkBlueprintFlow 1.4s linear infinite;
+}
+
+.crisislink-blueprint-dash {
+  stroke-dasharray: 14 10;
+  animation: crisislinkBlueprintFlow 1.7s linear infinite;
+}
+
+.crisislink-blueprint-pulse {
+  animation: crisislinkBlueprintPulse 1.9s ease-in-out infinite;
+}
+
+@keyframes crisislinkBlueprintFlow {
+  from {
+    stroke-dashoffset: 0;
+  }
+
+  to {
+    stroke-dashoffset: -52;
+  }
+}
+
+@keyframes crisislinkBlueprintPulse {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.92);
+  }
+
+  70% {
+    opacity: 0.1;
+    transform: scale(1.35);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
